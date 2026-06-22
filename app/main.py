@@ -8,6 +8,12 @@ def create_app() -> FastAPI:
     def health() -> dict:
         return {"status": "ok"}
 
+    from app.vulns.a03_injection import secure as a03_secure
+    from app.vulns.a03_injection import vulnerable as a03_vulnerable
+
+    app.include_router(a03_vulnerable.router, prefix="/vulnerable", tags=["vulnerable"])
+    app.include_router(a03_secure.router, prefix="/secure", tags=["secure"])
+
     # Vulnerability routers are mounted here as they are implemented.
     return app
 
