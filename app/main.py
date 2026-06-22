@@ -26,6 +26,12 @@ def create_app() -> FastAPI:
     app.include_router(a02_vulnerable.router, prefix="/vulnerable", tags=["vulnerable"])
     app.include_router(a02_secure.router, prefix="/secure", tags=["secure"])
 
+    from app.vulns.a05_misconfig import secure as a05_secure
+    from app.vulns.a05_misconfig import vulnerable as a05_vulnerable
+
+    app.include_router(a05_vulnerable.router, prefix="/vulnerable", tags=["vulnerable"])
+    app.include_router(a05_secure.router, prefix="/secure", tags=["secure"])
+
     # Vulnerability routers are mounted here as they are implemented.
     return app
 
