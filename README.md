@@ -16,7 +16,7 @@ fixed routes under `/secure`, so you can compare them directly.
 | OWASP 2021 | Vulnerability | Vulnerable route | Fix |
 |------------|---------------|------------------|-----|
 | A01 Broken Access Control | IDOR — read any user's note | `GET /vulnerable/notes/{id}` | Ownership check |
-| A02 Cryptographic Failures | Passwords/secrets leaked in responses | `GET /vulnerable/users/{id}` | Field redaction; bcrypt storage |
+| A02 Cryptographic Failures | Passwords/secrets leaked in responses | `GET /vulnerable/users/{id}` | Response field redaction |
 | A03 Injection | SQL injection in login | `POST /vulnerable/login` | Parameterised queries |
 | A05 Security Misconfiguration | Debug endpoint leaks the signing secret | `GET /vulnerable/debug` | Endpoint removed |
 | A07 Auth Failures | JWT signature not verified | `GET /vulnerable/whoami` | Verify signature + algorithm |
@@ -37,7 +37,7 @@ fixed routes under `/secure`, so you can compare them directly.
 
 ### A02 — Cryptographic Failures
 **Attack:** `GET /vulnerable/users/1` returns stored password material (plaintext + MD5).
-**Fix:** the secure route returns only `id`, `username`, `is_admin`; passwords are stored as bcrypt hashes.
+**Fix:** the secure route returns only `id`, `username`, `is_admin` — no password material enters the response. (A bcrypt hash is stored to show correct password handling; the plaintext/MD5 columns exist solely to power the vulnerable route's leak.)
 **Proof:** `pytest tests/test_a02_crypto.py -v`
 
 ### A05 — Security Misconfiguration
@@ -59,13 +59,15 @@ fixed routes under `/secure`, so you can compare them directly.
 ## Run it locally
 
 ```bash
-python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt
-.venv/Scripts/python -c "from app.db import init_db; init_db()"
-.venv/Scripts/python -m pytest -v          # run all exploit + fix tests
-.venv/Scripts/uvicorn app.main:app --reload  # explore at http://127.0.0.1:8000/docs
+python -m venv .venv
+# activate: Windows -> .venv\Scripts\activate   |   macOS/Linux -> source .venv/bin/activate
+pip install -r requirements.txt
+python -c "from app.db import init_db; init_db()"
+pytest -v                              # run all exploit + fix tests
+uvicorn app.main:app --reload          # explore at http://127.0.0.1:8000/docs
 ```
 
-Or with Docker: `docker compose up`.
+Or with Docker (no local Python needed): `docker compose up`.
 
 ## Tech
 

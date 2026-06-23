@@ -14,6 +14,9 @@ class Login(BaseModel):
 @router.post("/login")
 def login(data: Login) -> dict:
     conn = get_connection()
+    # This module isolates the INJECTION fix only (bound parameters); it still
+    # compares against password_plain for brevity. Correct password storage
+    # (bcrypt) and redaction are demonstrated in the A02 module.
     # FIX: bound parameters — user input can never alter the query structure.
     row = conn.execute(
         "SELECT id, username FROM users WHERE username = ? AND password_plain = ?",
